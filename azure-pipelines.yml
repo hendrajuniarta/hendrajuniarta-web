@@ -1,0 +1,76 @@
+trigger:
+  branches:
+    include:
+      - develop
+      - staging
+      - main
+
+pr:
+  branches:
+    include:
+      - develop
+      - staging
+      - main
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+stages:
+  - stage: Validate
+    displayName: 'CI: Lint, Typecheck & Build'
+    jobs:
+      - job: QualityChecks
+        displayName: 'Run quality checks'
+        steps:
+          - checkout: self
+            clean: true
+
+          - task: NodeTool@0
+            displayName: 'Use Node.js 22'
+            inputs:
+              versionSpec: '22.x'
+
+          - script: npm ci
+            displayName: 'Install dependencies'
+
+          - script: npm run lint
+            displayName: 'Lint'
+
+          - script: npm run typecheck
+            displayName: 'Typecheck'
+
+          - script: npm run build
+            displayName: 'Build check'
+
+  - stage: Development
+    displayName: 'Deploy: Development'
+    dependsOn: Validate
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/develop'))
+    jobs:
+      - template: .azure/deploy-swa.yml
+        parameters:
+          environmentName: 'development'
+          buildScript: 'build:dev'
+          swaDeploymentEnvironment: 'development'
+
+  - stage: Staging
+    displayName: 'Deploy: Staging'
+    dependsOn: Validate
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/staging'))
+    jobs:
+      - template: .azure/deploy-swa.yml
+        parameters:
+          environmentName: 'staging'
+          buildScript: 'build:staging'
+          swaDeploymentEnvironment: 'staging'
+
+  - stage: Production
+    displayName: 'Deploy: Production'
+    dependsOn: Validate
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      - template: .azure/deploy-swa.yml
+        parameters:
+          environmentName: 'production'
+          buildScript: 'build:prod'
+          swaDeploymentEnvironment: ''
