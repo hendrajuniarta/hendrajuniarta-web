@@ -15,6 +15,9 @@ pr:
 pool:
   vmImage: 'ubuntu-latest'
 
+variables:
+  CLOUDFLARE_PROJECT_NAME: 'hendrajuniarta-web'
+
 stages:
   - stage: Validate
     displayName: 'CI: Lint, Typecheck & Build'
@@ -47,30 +50,30 @@ stages:
     dependsOn: Validate
     condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/develop'))
     jobs:
-      - template: .azure/deploy-swa.yml
+      - template: .azure/deploy-cloudflare.yml
         parameters:
           environmentName: 'development'
           buildScript: 'build:dev'
-          swaDeploymentEnvironment: 'development'
+          cfBranch: 'develop'
 
   - stage: Staging
     displayName: 'Deploy: Staging'
     dependsOn: Validate
     condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/staging'))
     jobs:
-      - template: .azure/deploy-swa.yml
+      - template: .azure/deploy-cloudflare.yml
         parameters:
           environmentName: 'staging'
           buildScript: 'build:staging'
-          swaDeploymentEnvironment: 'staging'
+          cfBranch: 'staging'
 
   - stage: Production
     displayName: 'Deploy: Production'
     dependsOn: Validate
     condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
     jobs:
-      - template: .azure/deploy-swa.yml
+      - template: .azure/deploy-cloudflare.yml
         parameters:
           environmentName: 'production'
           buildScript: 'build:prod'
-          swaDeploymentEnvironment: ''
+          cfBranch: 'main'
