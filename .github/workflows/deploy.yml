@@ -1,27 +1,28 @@
-name: Deploy to GitHub Pages
+name: CI/CD Multi-Environment
 
 on:
   push:
-    branches: [main]
+    branches: [develop, staging, main]
+  pull_request:
+    branches: [develop, staging, main]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: cicd-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  build:
+  validate:
+    name: CI (Lint, Typecheck & Build)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Node
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -30,21 +31,44 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build check
         run: npm run build
 
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: ./dist
+  development:
+    name: Deploy Development
+    needs: validate
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/develop'
+    uses: ./.github/workflows/deploy-env.yml
+    with:
+      env_name: development
+      build_script: build:dev
+      cf_branch: develop
+    secrets: inherit
 
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    needs: build
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+  staging:
+    name: Deploy Staging
+    needs: validate
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/staging'
+    uses: ./.github/workflows/deploy-env.yml
+    with:
+      env_name: staging
+      build_script: build:staging
+      cf_branch: staging
+    secrets: inherit
+
+  production:
+    name: Deploy Production
+    needs: validate
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/deploy-env.yml
+    with:
+      env_name: production
+      build_script: build:prod
+      cf_branch: main
+    secrets: inherit
