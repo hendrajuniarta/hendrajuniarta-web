@@ -9,9 +9,11 @@ export const siteConfig = {
   editionLabel: 'PORTFOLIO 2026',
   wordmark: 'HENDRA JUNIARTA',
   greeting: 'hendrajuniarta',
-  headline: {
-    en: 'Software Developer focused on web architecture',
-    id: 'Software Developer dengan fokus pada arsitektur web',
+  hero: {
+    eyebrow: {
+      en: 'PORTFOLIO 2026 — SOFTWARE DEVELOPER',
+      id: 'PORTOFOLIO 2026 — SOFTWARE DEVELOPER',
+    },
   },
   timezoneLabel: 'DPS / WITA',
   timezoneIana: 'Asia/Makassar',
@@ -25,7 +27,7 @@ export const siteConfig = {
   about: {
     sectionLabel: 'ABOUT',
     role: 'SOFTWARE DEVELOPER',
-    services: 'WEB SYSTEMS & FULL-STACK ARCHITECTURE',
+    services: 'FULLSTACK DEVELOPER',
     experience: {
       en: '1.5+ YEARS',
       id: '1.5+ TAHUN',
@@ -67,14 +69,14 @@ export const siteConfig = {
       id: 'Pengalaman langsung pada proyek migrasi sistem informasi rumah sakit serta infrastruktur TI instansi.',
     },
     heading: {
-      en: 'PROFESSIONAL EXPERIENCE',
-      id: 'PENGALAMAN PROFESIONAL',
+      en: { top: 'PROFESSIONAL', lead: 'EX', accent: 'PERIENCE' },
+      id: { top: 'PENGALAMAN', lead: 'PRO', accent: 'FESIONAL' },
     },
   },
   experiences: [
     {
       id: 'exp-1',
-      role: 'Software Engineer',
+      role: 'Fullstack Developer',
       company: 'PT Sanata System',
       period: {
         en: '2025 — PRESENT',
@@ -138,7 +140,7 @@ export const siteConfig = {
     },
   ] satisfies CertificationItem[],
   contact: {
-    sectionLabel: '04 / CONTACT',
+    sectionLabel: 'CONTACT',
     email: 'dekhendrajun1@gmail.com',
     location: 'Bali, Indonesia',
     headlineStart: {

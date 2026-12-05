@@ -101,7 +101,7 @@ export function AboutSection({ portraitSlotRef }: AboutSectionProps) {
       <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-8">
         {/* Kolom Kiri: Label Section */}
         <div className="relative z-20 lg:col-span-1 lg:pt-1" data-about-reveal>
-          <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#A89F96]">
+          <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#FF7A00]">
             {siteConfig.about.sectionLabel}
           </span>
         </div>

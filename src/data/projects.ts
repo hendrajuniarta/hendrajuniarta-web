@@ -29,6 +29,32 @@ export const projects: Project[] = [
       ],
     },
     stack: ['ASP.NET', 'MVC', 'Microservices', 'React', 'SQL Server', 'RESTful API'],
+    deploymentsLabel: {
+      en: 'HOSPITAL IMPLEMENTATIONS',
+      id: 'IMPLEMENTASI RUMAH SAKIT',
+    },
+    deployments: [
+      {
+        id: 'simrs-surya-husada',
+        name: 'SIMRS Surya Husada',
+        role: 'FRONTEND',
+        previewImage: '/assets/simrs-surya-husada-login.jpg',
+        caption: {
+          en: 'SIMRS Surya Husada — Login Interface · Frontend',
+          id: 'SIMRS Surya Husada — Tampilan Login · Frontend',
+        },
+      },
+      {
+        id: 'simrs-dharma-yadnya',
+        name: 'SIMRS Dharma Yadnya',
+        role: 'FULLSTACK',
+        previewImage: '/assets/simrs-dharma-yadnya-login.jpg',
+        caption: {
+          en: 'SIMRS Dharma Yadnya — Login Interface · Fullstack',
+          id: 'SIMRS Dharma Yadnya — Tampilan Login · Fullstack',
+        },
+      },
+    ],
   },
   {
     id: 'company-web-01',
@@ -58,5 +84,21 @@ export const projects: Project[] = [
       ],
     },
     stack: ['React', 'TypeScript', 'Tailwind CSS', 'Firebase'],
+    deploymentsLabel: {
+      en: 'WEB PREVIEW',
+      id: 'PRATINJAU WEB',
+    },
+    deployments: [
+      {
+        id: 'sanata-company-web',
+        name: 'PT Sanata System',
+        role: 'FULLSTACK',
+        previewImage: '/assets/sanata-company-web.png',
+        caption: {
+          en: 'PT Sanata System — Company Web Platform',
+          id: 'PT Sanata System — Platform Web Perusahaan',
+        },
+      },
+    ],
   },
 ]

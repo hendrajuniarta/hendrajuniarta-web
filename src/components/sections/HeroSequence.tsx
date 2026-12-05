@@ -23,6 +23,7 @@ export function HeroSequence() {
   const heroSlotRef = useRef<HTMLDivElement>(null)
   const aboutSlotRef = useRef<HTMLDivElement>(null)
   const portraitLayerRef = useRef<HTMLDivElement>(null)
+  const heroTitleRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
   const slotsRef = useRef<{ hero: SlotRect; about: SlotRect; landingY: number } | null>(
@@ -33,7 +34,7 @@ export function HeroSequence() {
   const lastDrawnFrameRef = useRef(-1)
   const sourceBoundsRef = useRef<PortraitSourceBounds | undefined>(undefined)
 
-  const { images, progress, isLoaded, totalFrames } = useImageSequence()
+  const { images, progress, isLoaded } = useImageSequence()
   const { lang } = useLanguage()
 
   useEffect(() => {
@@ -93,12 +94,24 @@ export function HeroSequence() {
 
       const { hero, about } = slots
       const targetScale = hero.width > 0 ? about.width / hero.width : 1
-      const horizontalEase = 1 - Math.pow(1 - t, 1.85)
-      const scale = 1 + (targetScale - 1) * horizontalEase
+      const horizontalEase = Math.pow(t, 1.45)
+      const scale = 1 + (targetScale - 1) * t
       const x = hero.x + (about.x - hero.x) * horizontalEase
       const y = hero.y + (about.y - hero.y) * t
 
       layer.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`
+
+      if (heroTitleRef.current) {
+        const rawProgress = Math.min(1, Math.max(0, (t - 0.04) / 0.48))
+        const smooth = rawProgress * rawProgress * (3 - 2 * rawProgress)
+        const driftEase = 1 - Math.pow(1 - rawProgress, 2)
+        const textOpacity = 1 - smooth
+        const textShiftX = -24 * driftEase
+        const textShiftY = -28 * driftEase
+        const textScale = 1 - 0.04 * driftEase
+        heroTitleRef.current.style.opacity = textOpacity.toFixed(3)
+        heroTitleRef.current.style.transform = `translate3d(${textShiftX.toFixed(2)}px, ${textShiftY.toFixed(2)}px, 0) scale(${textScale.toFixed(4)})`
+      }
     }
 
     measureSlots()
@@ -149,7 +162,15 @@ export function HeroSequence() {
     rafId = window.requestAnimationFrame(renderLoop)
     window.addEventListener('scroll', updateTargetProgress, { passive: true })
 
+    let lastObservedWidth = window.innerWidth
+
     const resizeObserver = new ResizeObserver(() => {
+      const currentWidth = window.innerWidth
+      if (currentWidth < 1024 && Math.abs(currentWidth - lastObservedWidth) < 2) {
+        return
+      }
+      lastObservedWidth = currentWidth
+
       measureSlots()
       updateTargetProgress()
       applyTransform(currentProgressRef.current)
@@ -203,20 +224,19 @@ export function HeroSequence() {
           : 'pointer-events-auto opacity-100'
           }`}
       >
-        <span className="font-mono text-xs uppercase tracking-[0.25em] text-[#A89F96]">
-          {lang === 'id' ? 'Memuat Sequence' : 'Loading Sequence'}
-        </span>
-        <span className="mt-3 font-mono text-2xl font-medium tabular-nums text-[#F5F3EF]">
-          {progress}%
-        </span>
-        <div className="mt-4 h-px w-44 overflow-hidden bg-[#F5F3EF]/15">
+        <img
+          src="/favicon-badge.png"
+          alt="HJ"
+          className="h-10 w-10 object-contain opacity-90"
+        />
+        <div className="mt-5 h-px w-40 overflow-hidden bg-[#F5F3EF]/15">
           <div
-            className="h-full bg-[#F5F3EF] transition-[width] duration-150 ease-out"
+            className="h-full bg-[#FF7A00] transition-[width] duration-150 ease-out"
             style={{ width: `${progress}%` }}
           />
         </div>
-        <span className="mt-2 font-mono text-[10px] tracking-[0.18em] text-[#A89F96]">
-          {totalFrames} FRAMES
+        <span className="mt-3 font-mono text-xs tracking-[0.2em] tabular-nums text-[#F5F3EF]/75">
+          {progress}%
         </span>
       </div>
 
@@ -242,7 +262,7 @@ export function HeroSequence() {
       {/* Shared Morphing Portrait Canvas Layer */}
       <div
         ref={portraitLayerRef}
-        className="pointer-events-none absolute top-0 left-0 z-10 origin-top-left will-change-transform"
+        className="pointer-events-none absolute top-0 left-0 z-20 origin-top-left will-change-transform"
         style={{
           maskImage:
             'radial-gradient(ellipse 58% 72% at 50% 54%, #000 76%, transparent 100%)',
@@ -262,10 +282,8 @@ export function HeroSequence() {
           <canvas
             ref={canvasRef}
             aria-label="Hendra Juniarta interactive portrait sequence"
-            className="block h-full w-full"
+            className="hero-portrait-canvas block h-full w-full"
             style={{
-              filter:
-                'url(#hero-portrait-sharpen) contrast(1.03) brightness(1.02) saturate(1.02)',
               maskImage:
                 'linear-gradient(to bottom, transparent 0%, #000 4%, #000 88%, transparent 100%)',
               WebkitMaskImage:
@@ -278,37 +296,58 @@ export function HeroSequence() {
       {/* HERO SECTION */}
       <section
         id="info"
-        className="relative h-[100svh] min-h-[640px] w-full overflow-hidden"
+        className="relative h-[100svh] min-h-[620px] w-full overflow-hidden"
       >
-        {/* Top Editorial Bar (HENDRAJUNIARTA + Hairline + Intro) */}
-        <div className="relative z-20 flex flex-col gap-4 px-5 pt-6 sm:flex-row sm:items-center sm:gap-6 sm:px-8 sm:pt-7 md:px-12 md:pt-8">
+        {/* Subtle Architectural Grid */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-35"
+          style={{
+            backgroundImage:
+              'linear-gradient(to right, rgba(245, 243, 239, 0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(245, 243, 239, 0.04) 1px, transparent 1px)',
+            backgroundSize: '180px 180px',
+            maskImage:
+              'radial-gradient(ellipse 85% 85% at 50% 50%, #000 35%, transparent 100%)',
+            WebkitMaskImage:
+              'radial-gradient(ellipse 85% 85% at 50% 50%, #000 35%, transparent 100%)',
+          }}
+        />
+
+        {/* Top Editorial Bar */}
+        <div className="relative z-20 flex items-center gap-6 px-5 pt-6 sm:px-8 sm:pt-7 md:px-12 md:pt-8">
           <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#F5F3EF]/80 sm:text-[13px]">
             {siteConfig.greeting}
           </span>
-
-          <div className="hidden h-px flex-1 bg-[#F5F3EF]/12 sm:block" />
-
-          <h1 className="max-w-[275px] text-xs font-normal leading-[1.45] text-[#F5F3EF] sm:max-w-[235px] sm:text-right sm:text-[13px]">
-            {siteConfig.headline[lang]}
-          </h1>
+          <div className="h-px flex-1 bg-[#F5F3EF]/12" />
         </div>
 
-        {/* Hero Target Slot untuk posisi awal Portrait Besar */}
+        {/* Left Editorial Typography */}
+        <div className="relative z-10 mx-auto flex h-[calc(100%-4rem)] w-full max-w-[1360px] flex-col justify-start px-5 pt-10 sm:px-8 sm:pt-12 md:px-12 lg:justify-center lg:pt-0 lg:pb-16">
+          <div
+            ref={heroTitleRef}
+            className="max-w-3xl will-change-transform lg:max-w-[48%]"
+          >
+            <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#FF7A00] sm:text-xs">
+              {siteConfig.hero.eyebrow[lang]}
+            </p>
+
+            <h1 className="mt-3 sm:mt-4">
+              <span className="block font-display text-[clamp(2.1rem,8.5vw,3.6rem)] font-extrabold uppercase leading-[0.88] tracking-tight text-[#F5F3EF] lg:text-[clamp(2.25rem,5.1vw,4.8rem)]">
+                HENDRA
+              </span>
+              <span className="mt-1 block pl-3 font-display text-[clamp(2.1rem,8.5vw,3.6rem)] font-extrabold uppercase leading-[0.88] tracking-tight text-[#FF7A00] sm:pl-6 lg:pl-8 lg:text-[clamp(2.25rem,5.1vw,4.8rem)]">
+                JUNIARTA
+              </span>
+            </h1>
+          </div>
+        </div>
+
+        {/* Hero Target Slot untuk posisi awal Portrait (bawah di mobile, kanan-tengah di desktop) */}
         <div
           ref={heroSlotRef}
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-0 left-1/2 aspect-[3/4] h-[81vh] max-h-[960px] -translate-x-1/2 sm:h-[84vh] md:h-[88vh]"
+          className="pointer-events-none absolute bottom-0 left-1/2 aspect-[3/4] h-[68svh] max-h-[660px] -translate-x-1/2 sm:h-[70svh] sm:max-h-[720px] lg:h-[88vh] lg:max-h-[920px] lg:translate-x-[5%] xl:translate-x-[6%]"
         />
-
-        {/* Nama Editorial Instrument Serif (Hendra regular + Juniarta italic) */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-[82%] z-20 -translate-y-1/2 select-none px-4 sm:top-[84%] sm:px-8 md:px-12"
-        >
-          <p className="w-full text-center font-serif text-[clamp(2.75rem,10.6vw,10.6rem)] font-normal leading-[0.88] tracking-[0.025em] [word-spacing:0.16em] whitespace-nowrap text-[#F5F3EF]/92">
-            Hendra <span className="italic">Juniarta</span>
-          </p>
-        </div>
       </section>
 
       {/* ABOUT SECTION (Slot tujuan mengecilnya foto) */}

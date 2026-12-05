@@ -43,16 +43,28 @@ export function useImageSequence(): ImageSequenceState {
       }
     }
 
+    const settleAfterDecode = (img: HTMLImageElement, index: number) => {
+      if (isCancelled || settledIndices.has(index)) return
+      if (typeof img.decode === 'function') {
+        img
+          .decode()
+          .catch(() => undefined)
+          .finally(() => markSettled(index))
+      } else {
+        markSettled(index)
+      }
+    }
+
     frameUrls.forEach((src, index) => {
       const img = new Image()
       img.decoding = 'async'
-      img.onload = () => markSettled(index)
+      img.onload = () => settleAfterDecode(img, index)
       img.onerror = () => markSettled(index)
       img.src = src
       preloadedImages[index] = img
 
       if (img.complete && img.naturalWidth > 0) {
-        markSettled(index)
+        settleAfterDecode(img, index)
       }
     })
 

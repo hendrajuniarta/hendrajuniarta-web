@@ -49,3 +49,9 @@ html.lenis body {
 .lenis.lenis-stopped {
   overflow: hidden;
 }
+
+@media (min-width: 1024px) {
+  .hero-portrait-canvas {
+    filter: url(#hero-portrait-sharpen) contrast(1.03) brightness(1.02) saturate(1.02);
+  }
+}

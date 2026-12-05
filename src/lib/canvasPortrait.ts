@@ -95,12 +95,14 @@ export function drawPortraitFrame(
 ): void {
   if (!img.complete || img.naturalWidth === 0) return
 
-  const rect = canvas.getBoundingClientRect()
-  if (rect.width === 0 || rect.height === 0) return
+  const width = canvas.offsetWidth || canvas.clientWidth
+  const height = canvas.offsetHeight || canvas.clientHeight
+  if (width === 0 || height === 0) return
 
-  const dpr = Math.min(window.devicePixelRatio || 1, 2)
-  const backingWidth = Math.round(rect.width * dpr)
-  const backingHeight = Math.round(rect.height * dpr)
+  const isMobile = window.innerWidth < 1024
+  const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2)
+  const backingWidth = Math.round(width * dpr)
+  const backingHeight = Math.round(height * dpr)
 
   if (canvas.width !== backingWidth || canvas.height !== backingHeight) {
     canvas.width = backingWidth
@@ -112,8 +114,8 @@ export function drawPortraitFrame(
 
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
   ctx.imageSmoothingEnabled = true
-  ctx.imageSmoothingQuality = 'high'
-  ctx.clearRect(0, 0, rect.width, rect.height)
+  ctx.imageSmoothingQuality = isMobile ? 'medium' : 'high'
+  ctx.clearRect(0, 0, width, height)
 
   const defaultTrimX = img.naturalWidth * 0.015
   const sx = options.bounds?.sx ?? defaultTrimX
@@ -123,21 +125,21 @@ export function drawPortraitFrame(
 
   const verticalBias = options.verticalBias ?? 0.15
   const imgRatio = sw / sh
-  const canvasRatio = rect.width / rect.height
+  const canvasRatio = width / height
 
-  let drawWidth = rect.width
-  let drawHeight = rect.height
+  let drawWidth = width
+  let drawHeight = height
   let offsetX = 0
   let offsetY = 0
 
   if (canvasRatio > imgRatio) {
-    drawWidth = rect.width
-    drawHeight = rect.width / imgRatio
-    offsetY = (rect.height - drawHeight) * verticalBias
+    drawWidth = width
+    drawHeight = width / imgRatio
+    offsetY = (height - drawHeight) * verticalBias
   } else {
-    drawHeight = rect.height
-    drawWidth = rect.height * imgRatio
-    offsetX = (rect.width - drawWidth) / 2
+    drawHeight = height
+    drawWidth = height * imgRatio
+    offsetX = (width - drawWidth) / 2
   }
 
   ctx.drawImage(img, sx, sy, sw, sh, offsetX, offsetY, drawWidth, drawHeight)

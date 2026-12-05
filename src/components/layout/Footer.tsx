@@ -4,6 +4,9 @@ import { siteConfig } from '@/data/siteConfig'
 
 export function Footer() {
   const { lang } = useLanguage()
+  const headlineWords = siteConfig.contact.headlineStart[lang].split(' ')
+  const headlineFirstLine = headlineWords.slice(0, 2).join(' ')
+  const headlineSecondLine = headlineWords.slice(2).join(' ')
 
   return (
     <footer
@@ -12,13 +15,16 @@ export function Footer() {
     >
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-end lg:gap-8">
         <div className="lg:col-span-8">
-          <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#A89F96]">
+          <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#FF7A00]">
             {siteConfig.contact.sectionLabel}
           </span>
-          <h2 className="mt-4 font-display text-[clamp(2.4rem,6.8vw,5.8rem)] font-bold uppercase leading-[0.9] tracking-tighter text-[#F5F3EF]">
-            {siteConfig.contact.headlineStart[lang]}{' '}
-            <span className="font-serif font-normal italic tracking-tight text-[#FF7A00]">
-              {siteConfig.contact.headlineAccent[lang]}
+          <h2 className="mt-4 font-sans text-[clamp(2rem,5.2vw,4.5rem)] font-extrabold uppercase leading-[0.98] tracking-tight text-[#F5F3EF]">
+            <span className="block">{headlineFirstLine}</span>
+            <span className="mt-1.5 flex flex-wrap items-baseline gap-x-3 gap-y-2 sm:gap-x-4">
+              <span>{headlineSecondLine}</span>
+              <span className="inline-block -skew-x-12 bg-[#FF7A00] px-3.5 py-0.5 text-[#241914] shadow-[0_0_24px_rgba(255,122,0,0.22)] sm:px-5 sm:py-1">
+                {siteConfig.contact.headlineAccent[lang]}
+              </span>
             </span>
           </h2>
         </div>
